@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pavithra Balamurugan | Portfolio</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Three.js for 3D Animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+
+    <!-- Tailwind Config -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        base: '#020617', // slate-950
+                        surface: '#0f172a', // slate-900
+                        surfaceLight: '#1e293b', // slate-800
+                        accent: '#3b82f6', // neon blue
+                        accentAlt: '#8b5cf6', // purple
+                        accentCyan: '#06b6d4', // cyan
+                    },
+                    backgroundImage: {
+                        'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
+                        'glow-gradient': 'linear-gradient(135deg, #06b6d4 0%, #8b5cf6 100%)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Premium Scrollbar */
+        ::-webkit-scrollbar { width: 10px; }
+        ::-webkit-scrollbar-track { background: #020617; }
+        ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 5px; border: 2px solid #020617; }
+        ::-webkit-scrollbar-thumb:hover { background: #3b82f6; }
+
+        body {
+            -webkit-font-smoothing: antialiased;
+            cursor: none; /* Hide default cursor for custom cursor */
+        }
+
+        /* Custom Glowing Cursor */
+        #custom-cursor {
+            position: fixed;
+            top: 0; left: 0;
+            width: 20px; height: 20px;
+            border-radius: 50%;
+            background: rgba(6, 182, 212, 0.4);
+            box-shadow: 0 0 20px rgba(6, 182, 212, 0.8);
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            transition: width 0.2s, height 0.2s, background-color 0.2s;
+            mix-blend-mode: screen;
+        }
+        #custom-cursor.hovering {
+            width: 50px; height: 50px;
+            background: rgba(139, 92, 246, 0.2);
+            border: 1px solid rgba(139, 92, 246, 0.5);
+        }
+
+        /* Glassmorphism Utilities */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .dark .glass-panel {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* Text Gradient */
+        .text-gradient {
+            background: linear-gradient(135deg, #06b6d4 0%, #8b5cf6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Cinematic Reveals */
+        .reveal {
+            opacity: 0;
+            transform: translateY(50px) scale(0.98);
+            transition: all 1s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+        .delay-100 { transition-delay: 100ms; }
+        .delay-200 { transition-delay: 200ms; }
+
+        /* 3D Tilt Card Base */
+        .preserve-3d {
+            transform-style: preserve-3d;
+            perspective: 1000px;
+        }
+        
+        /* Blinking Cursor for Typing Effect */
+        .typing-cursor::after {
+            content: '|';
+            animation: blink 1s step-start infinite;
+        }
+        @keyframes blink { 50% { opacity: 0; } }
+        
+        /* Blob Background Animation */
+        @keyframes blob {
+            0% { transform: translate(0px, 0px) scale(1); }
+            33% { transform: translate(30px, -50px) scale(1.1); }
+            66% { transform: translate(-20px, 20px) scale(0.9); }
+            100% { transform: translate(0px, 0px) scale(1); }
+        }
+        .animate-blob { animation: blob 7s infinite; }
+        .animation-delay-2000 { animation-delay: 2s; }
+        .animation-delay-4000 { animation-delay: 4s; }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-base text-gray-900 dark:text-gray-100 transition-colors duration-500 overflow-x-hidden selection:bg-accentCyan selection:text-base relative">
+
+    <!-- Custom Cursor -->
+    <div id="custom-cursor" class="hidden md:block"></div>
+
+    <!-- Sticky Glass Navigation -->
+    <nav id="navbar" class="fixed w-full top-0 z-50 transition-all duration-500 border-b border-transparent">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="#" class="font-display font-bold text-2xl tracking-tighter hover-trigger text-gradient">
+                P.B<span class="text-white dark:text-white">_</span>
+            </a>
+            
+            <div class="hidden md:flex items-center space-x-8 text-sm font-medium">
+                <a href="#about" class="hover-trigger text-gray-600 dark:text-gray-300 hover:text-accentCyan dark:hover:text-accentCyan transition-colors">About</a>
+                <a href="#skills" class="hover-trigger text-gray-600 dark:text-gray-300 hover:text-accentCyan dark:hover:text-accentCyan transition-colors">Skills</a>
+                <a href="#experience" class="hover-trigger text-gray-600 dark:text-gray-300 hover:text-accentCyan dark:hover:text-accentCyan transition-colors">Experience</a>
+                <a href="#projects" class="hover-trigger text-gray-600 dark:text-gray-300 hover:text-accentCyan dark:hover:text-accentCyan transition-colors">Projects</a>
+            </div>
+
+            <div class="flex items-center space-x-4">
+                <button id="theme-toggle" class="hover-trigger p-2.5 rounded-full bg-gray-200 dark:bg-surfaceLight hover:bg-gray-300 dark:hover:bg-gray-700 transition-all shadow-inner border border-white/5" aria-label="Toggle Dark Mode">
+                    <i class="ph ph-moon text-xl dark:hidden text-gray-800"></i>
+                    <i class="ph ph-sun text-xl hidden dark:block text-yellow-400"></i>
+                </button>
+                <a href="#contact" class="hover-trigger hidden md:flex px-6 py-2.5 rounded-full bg-gray-900 text-white dark:bg-white dark:text-base font-semibold hover:scale-105 transition-transform items-center gap-2">
+                    Let's Talk <i class="ph ph-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Immersive 3D Hero Section -->
+    <section id="hero" class="relative min-h-screen flex items-center justify-center overflow-hidden pt-20">
+        <!-- Three.js Canvas Container -->
+        <div id="canvas-container" class="absolute inset-0 z-0 opacity-40 dark:opacity-80 mix-blend-screen"></div>
+        
+        <!-- Ambient Glowing Blobs -->
+        <div class="absolute top-1/4 left-1/4 w-72 h-72 bg-accentCyan/30 rounded-full mix-blend-screen filter blur-[100px] animate-blob z-0"></div>
+        <div class="absolute top-1/3 right-1/4 w-72 h-72 bg-accentAlt/30 rounded-full mix-blend-screen filter blur-[100px] animate-blob animation-delay-2000 z-0"></div>
+
+        <div class="relative z-10 max-w-5xl mx-auto px-6 text-center">
+            <div class="reveal inline-flex items-center gap-2 px-4 py-2 rounded-full glass-panel text-sm font-medium mb-8 text-gray-800 dark:text-gray-200 border border-gray-300 dark:border-white/10 shadow-lg">
+                <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+                Available for Internships
+            </div>
+            
+            <h1 class="reveal delay-100 font-display text-6xl md:text-8xl lg:text-9xl font-bold tracking-tighter mb-6 text-gray-900 dark:text-white drop-shadow-2xl">
+                PAVITHRA<br/>
+                <span class="text-transparent bg-clip-text bg-glow-gradient">BALAMURUGAN</span>
+            </h1>
+            
+            <h2 class="reveal delay-200 font-display text-2xl md:text-4xl font-medium mb-8 text-gray-700 dark:text-gray-300 h-12">
+                I am a <span id="typewriter" class="text-gradient font-bold typing-cursor"></span>
+            </h2>
+            
+            <p class="reveal delay-200 font-sans text-gray-600 dark:text-gray-400 max-w-2xl mx-auto text-lg md:text-xl leading-relaxed mb-12">
+                3rd-year Information Science & Engineering student engineering highly scalable web applications, real-time systems, and intelligent data solutions.
+            </p>
+            
+            <div class="reveal delay-300 flex flex-col sm:flex-row items-center justify-center gap-6">
+                <a href="#projects" class="hover-trigger group relative px-8 py-4 bg-gray-900 dark:bg-white text-white dark:text-base rounded-full font-bold text-lg transition-all hover:shadow-[0_0_40px_rgba(6,182,212,0.4)] overflow-hidden w-full sm:w-auto">
+                    <span class="relative z-10 flex items-center justify-center gap-2">Explore Work <i class="ph ph-arrow-down-right group-hover:rotate-[-45deg] transition-transform"></i></span>
+                </a>
+                <a href="https://github.com/pavithraB-wec" target="_blank" class="hover-trigger px-8 py-4 rounded-full glass-panel hover:bg-gray-200 dark:hover:bg-white/10 transition-all flex items-center justify-center gap-3 font-medium text-lg text-gray-800 dark:text-white w-full sm:w-auto">
+                    <i class="ph ph-github-logo text-2xl"></i> GitHub Profile
+                </a>
+            </div>
+        </div>
+        
+        <!-- Scroll Indicator -->
+        <div class="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 animate-bounce opacity-50">
+            <span class="text-xs tracking-widest uppercase font-medium">Scroll</span>
+            <i class="ph ph-arrow-down text-xl"></i>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-24 md:py-32 relative z-10">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                <div class="reveal">
+                    <h2 class="font-display text-5xl md:text-6xl font-bold mb-6 tracking-tight">Systematic logic meets <span class="text-gradient">creative execution.</span></h2>
+                    <p class="text-gray-600 dark:text-gray-400 text-lg leading-relaxed mb-6">
+                        As a tech enthusiast studying at Women's Engineering College, Puducherry, I bridge the gap between complex backend architectures and seamless user experiences. 
+                    </p>
+                    <p class="text-gray-600 dark:text-gray-400 text-lg leading-relaxed">
+                        Whether it's building a real-time multi-user chat application with Node.js and Socket.io, or deploying an Information Retrieval System using Python and TF-IDF, I am driven by the challenge of building real-world solutions.
+                    </p>
+                </div>
+                
+                <div class="reveal delay-100 relative group preserve-3d">
+                    <!-- Glow behind card -->
+                    <div class="absolute -inset-1 bg-glow-gradient rounded-3xl blur-2xl opacity-20 group-hover:opacity-40 transition duration-1000"></div>
+                    
+                    <div class="glass-panel p-10 rounded-3xl relative overflow-hidden border border-gray-200 dark:border-white/10 shadow-2xl bg-white/50 dark:bg-surface/50">
+                        <div class="absolute top-0 right-0 w-32 h-32 bg-accentCyan/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
+                        <i class="ph ph-quotes text-6xl text-accentCyan/20 absolute top-6 right-6"></i>
+                        
+                        <h3 class="font-display text-2xl font-bold mb-8 text-gray-900 dark:text-white">Quick Facts</h3>
+                        <ul class="space-y-6">
+                            <li class="flex items-start gap-4">
+                                <div class="w-10 h-10 rounded-full glass-panel flex items-center justify-center shrink-0 border border-accentCyan/30">
+                                    <i class="ph ph-graduation-cap text-accentCyan text-xl"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-gray-900 dark:text-white text-lg">B.Tech ISE (3rd Year)</h4>
+                                    <p class="text-sm text-gray-600 dark:text-gray-400">CGPA: 7.603 | Expected 2027</p>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-4">
+                                <div class="w-10 h-10 rounded-full glass-panel flex items-center justify-center shrink-0 border border-accentAlt/30">
+                                    <i class="ph ph-trophy text-accentAlt text-xl"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-gray-900 dark:text-white text-lg">Award Winner</h4>
+                                    <p class="text-sm text-gray-600 dark:text-gray-400">1st Place Paper Presentation (LUNOVA '26)</p>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-4">
+                                <div class="w-10 h-10 rounded-full glass-panel flex items-center justify-center shrink-0 border border-green-500/30">
+                                    <i class="ph ph-certificate text-green-500 text-xl"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-gray-900 dark:text-white text-lg">Certified Specialist</h4>
+                                    <p class="text-sm text-gray-600 dark:text-gray-400">Google Analytics, Cisco Data Science</p>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Interactive Skills Section -->
+    <section id="skills" class="py-24 relative overflow-hidden">
+        <div class="max-w-7xl mx-auto px-6 relative z-10">
+            <div class="mb-16 reveal text-center">
+                <h2 class="font-display text-5xl font-bold mb-4">Technical Arsenal</h2>
+                <p class="text-gray-600 dark:text-gray-400 text-lg">Technologies I use to bring ideas to life.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Skill Category 1 -->
+                <div class="reveal tilt-card group relative h-full preserve-3d cursor-crosshair">
+                    <div class="absolute inset-0 bg-gradient-to-br from-accentCyan to-transparent opacity-0 group-hover:opacity-20 transition-opacity duration-500 rounded-3xl blur-xl -z-10"></div>
+                    <div class="glass-panel p-8 rounded-3xl h-full border border-gray-200 dark:border-white/5 bg-white/40 dark:bg-surfaceLight/40 transition-colors">
+                        <div class="w-14 h-14 rounded-2xl bg-accentCyan/10 flex items-center justify-center mb-6 text-accentCyan group-hover:scale-110 transition-transform">
+                            <i class="ph ph-terminal-window text-3xl"></i>
+                        </div>
+                        <h3 class="font-display text-2xl font-bold mb-6 text-gray-900 dark:text-white">Backend & APIs</h3>
+                        <div class="flex flex-wrap gap-3">
+                            <span class="px-4 py-2 rounded-xl glass-panel text-sm font-medium hover:border-accentCyan transition-colors">Python</span>
+                            <span class="px-4 py-2 rounded-xl glass-panel text-sm font-medium hover:border-accentCyan transition-colors">Node.js</span>
+                            <span class="px-4 py-2 rounded-xl glass-panel text-sm font-medium hover:border-accentCyan transition-colors">Express</span>
+                            <span class="px-4 py-2 rounded-xl glass-panel text-sm font-medium hover:border-accentCyan transition-colors">Flask</span>
+                            <span class="px-4 py-2 rounded-xl glass-panel text-sm font-medium hover:border-accentCyan transition-colors">REST APIs</span>
+                            <span class="px-4 py-2 rounded-xl glass-panel text-sm font-medium hover:border-accentCyan transition-colors">SQLite</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Skill Category 2 -->
+                <div class="reveal delay-100 tilt-card group relative h-full preserve-3d cursor-crosshair">
+                    <div class="absolute inset-0 bg-gradient-to-br from-accentAlt to-transparent opacity-0 group-hover:opacity-20 transition-opacity duration-500 rounded-3xl blur-xl -z-10"></div>
+                    <div class="glass-panel p-8 rounded-3xl h-full border border-gray-200 dark:border-white/5 bg-white/40 dark:bg-surfaceLight/40 transition-colors">
+                        <div class="w-14 h-14 rounded-2xl bg-accentAlt/10 flex items-center justify-center mb-6 text-accentAlt group-hover:scale-110 transition-transform">
+                            <i class="ph ph-browsers text-3xl"></i>
+                        </div>
+                        <h3 class="font-display text-2xl font-bold mb-6 text-gray-900 dark:text-white">Frontend</h3>
+                        <div class="flex flex-wrap gap-3">
+                            <span class="px-4 py-2 rounded-xl glass-panel text-sm font-medium hover:border-accentAlt transition-colors">JavaScript (ES6+)</span>
+                            <span class="px-4 py-2 rounded-xl glass-panel text-sm font-medium hover:border-accentAlt transition-colors">HTML5</span>
+                            <span class="px-4 py-2 rounded-xl glass-panel text-sm font-medium hover:border-accentAlt transition-colors">CSS3</span>
+                            <span class="px-4 py-2 rounded-xl glass-panel text-sm font-medium hover:border-accentAlt transition-colors">Tailwind CSS</span>
+                            <span class="px-4 py-2 rounded-xl glass-panel text-sm font-medium hover:border-accentAlt transition-colors">Socket.io</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Skill Category 3 -->
+                <div class="reveal delay-200 tilt-card group relative h-full preserve-3d cursor-crosshair">
+                    <div class="absolute inset-0 bg-gradient-to-br from-green-500 to-transparent opacity-0 group-hover:opacity-20 transition-opacity duration-500 rounded-3xl blur-xl -z-10"></div>
+                    <div class="glass-panel p-8 rounded-3xl h-full border border-gray-200 dark:border-white/5 bg-white/40 dark:bg-surfaceLight/40 transition-colors">
+                        <div class="w-14 h-14 rounded-2xl bg-green-500/10 flex items-center justify-center mb-6 text-green-500 group-hover:scale-110 transition-transform">
+                            <i class="ph ph-chart-scatter text-3xl"></i>
+                        </div>
+                        <h3 class="font-display text-2xl font-bold mb-6 text-gray-900 dark:text-white">Data & Tools</h3>
+                        <div class="flex flex-wrap gap-3">
+                            <span class="px-4 py-2 rounded-xl glass-panel text-sm font-medium hover:border-green-500 transition-colors">Data Analysis</span>
+                            <span class="px-4 py-2 rounded-xl glass-panel text-sm font-medium hover:border-green-500 transition-colors">Machine Learning</span>
+                            <span class="px-4 py-2 rounded-xl glass-panel text-sm font-medium hover:border-green-500 transition-colors">Git / GitHub</span>
+                            <span class="px-4 py-2 rounded-xl glass-panel text-sm font-medium hover:border-green-500 transition-colors">TF-IDF</span>
+                            <span class="px-4 py-2 rounded-xl glass-panel text-sm font-medium hover:border-green-500 transition-colors">Cloud (Basics)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Experience Timeline -->
+    <section id="experience" class="py-24 relative">
+        <div class="max-w-4xl mx-auto px-6">
+            <div class="mb-20 reveal text-center">
+                <h2 class="font-display text-5xl font-bold mb-4">Experience Path</h2>
+            </div>
+
+            <div class="relative border-l-2 border-gray-300 dark:border-white/10 ml-4 md:ml-0 md:left-1/2 md:-translate-x-[1px]">
+                
+                <!-- Timeline Node 1 -->
+                <div class="mb-16 ml-8 md:ml-0 reveal relative w-full flex flex-col md:flex-row items-start md:items-center justify-between group">
+                    <!-- Glowing Dot -->
+                    <div class="absolute -left-[41px] md:left-1/2 md:-translate-x-1/2 top-0 md:top-auto w-6 h-6 rounded-full border-4 border-gray-50 dark:border-base bg-accentCyan group-hover:scale-125 group-hover:shadow-[0_0_20px_rgba(6,182,212,0.8)] transition-all z-10"></div>
+                    
+                    <!-- Content Right (or left on md) -->
+                    <div class="md:w-[45%] md:pl-8 md:ml-auto">
+                        <div class="glass-panel p-8 rounded-2xl hover:border-accentCyan/50 transition-colors relative overflow-hidden bg-white/50 dark:bg-surface/50">
+                            <div class="absolute top-0 left-0 w-1 h-full bg-accentCyan rounded-l-2xl"></div>
+                            <div class="flex justify-between items-start mb-2">
+                                <h3 class="font-display text-2xl font-bold text-gray-900 dark:text-white">Intern</h3>
+                                <span class="text-xs font-bold text-accentCyan bg-accentCyan/10 px-3 py-1 rounded-full uppercase tracking-wider">Jun 2025 - Jul 2025</span>
+                            </div>
+                            <h4 class="text-lg font-medium text-gray-500 dark:text-gray-400 mb-4">Aravind Eye Care System, Puducherry</h4>
+                            <ul class="space-y-3 text-gray-700 dark:text-gray-300 font-sans text-sm">
+                                <li class="flex items-start gap-2">
+                                    <i class="ph ph-check-circle text-accentCyan mt-0.5 shrink-0"></i>
+                                    Integrated QR code functionality into a patient-centered project, improving communication efficiency by 25%.
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <i class="ph ph-check-circle text-accentCyan mt-0.5 shrink-0"></i>
+                                    Developed instructional video content for patient education, reaching 1,000+ staff members.
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <i class="ph ph-check-circle text-accentCyan mt-0.5 shrink-0"></i>
+                                    Gained hands-on experience in project management and agile workflows.
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <!-- Empty space for layout on desktop -->
+                    <div class="hidden md:block md:w-[45%]"></div>
+                </div>
+
+                <!-- Timeline Node 2 (Education as timeline event for flow) -->
+                <div class="ml-8 md:ml-0 reveal delay-100 relative w-full flex flex-col md:flex-row-reverse items-start md:items-center justify-between group">
+                    <div class="absolute -left-[41px] md:left-1/2 md:-translate-x-1/2 top-0 md:top-auto w-6 h-6 rounded-full border-4 border-gray-50 dark:border-base bg-accentAlt group-hover:scale-125 group-hover:shadow-[0_0_20px_rgba(139,92,246,0.8)] transition-all z-10"></div>
+                    
+                    <div class="md:w-[45%] md:pr-8 md:mr-auto">
+                        <div class="glass-panel p-8 rounded-2xl hover:border-accentAlt/50 transition-colors relative overflow-hidden bg-white/50 dark:bg-surface/50">
+                            <div class="absolute top-0 right-0 w-1 h-full bg-accentAlt rounded-r-2xl md:left-0 md:right-auto md:rounded-l-2xl md:rounded-r-none"></div>
+                            <div class="flex justify-between items-start mb-2">
+                                <h3 class="font-display text-2xl font-bold text-gray-900 dark:text-white">B.Tech Student</h3>
+                                <span class="text-xs font-bold text-accentAlt bg-accentAlt/10 px-3 py-1 rounded-full uppercase tracking-wider">2023 - 2027</span>
+                            </div>
+                            <h4 class="text-lg font-medium text-gray-500 dark:text-gray-400 mb-4">Women's Engineering College</h4>
+                            <p class="text-gray-700 dark:text-gray-300 font-sans text-sm mb-4">
+                                Pursuing Information Science and Engineering. Deep-diving into software development, architecture, and data analytics.
+                            </p>
+                            <div class="inline-flex items-center gap-2 text-sm font-bold bg-white dark:bg-surfaceLight px-3 py-1.5 rounded-lg border border-gray-200 dark:border-white/5">
+                                <i class="ph ph-target text-accentAlt"></i> Current CGPA: 7.603
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="hidden md:block md:w-[45%]"></div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Premium Projects Section -->
+    <section id="projects" class="py-24 md:py-32 relative z-10 bg-gray-100/50 dark:bg-surfaceLight/20 border-y border-gray-200 dark:border-white/5">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="mb-16 reveal flex flex-col md:flex-row justify-between items-end gap-6">
+                <div>
+                    <h2 class="font-display text-5xl font-bold mb-4">Featured <span class="text-gradient">Projects</span></h2>
+                    <p class="text-gray-600 dark:text-gray-400 text-lg">Real-world applications built with modern stacks.</p>
+                </div>
+                <a href="https://github.com/pavithraB-wec" target="_blank" class="hover-trigger flex items-center gap-2 text-accentCyan hover:text-accentAlt transition-colors font-medium border-b border-transparent hover:border-accentAlt pb-1">
+                    View full archive <i class="ph ph-arrow-right"></i>
+                </a>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                
+                <!-- Project 1: E-Book Search -->
+                <div class="reveal tilt-card group relative rounded-3xl preserve-3d cursor-pointer h-[420px]">
+                    <!-- Hover Glow Border Effect -->
+                    <div class="absolute inset-0 bg-glow-gradient rounded-3xl blur-md opacity-0 group-hover:opacity-100 transition duration-500 -z-10 transform scale-95 group-hover:scale-100"></div>
+                    
+                    <div class="glass-panel h-full rounded-3xl p-8 flex flex-col relative overflow-hidden bg-white/80 dark:bg-surface/90 border border-gray-200 dark:border-white/10 group-hover:border-transparent transition-colors z-0">
+                        <!-- Decorative bg -->
+                        <div class="absolute -right-20 -top-20 w-64 h-64 bg-accentCyan/10 rounded-full blur-3xl group-hover:bg-accentCyan/20 transition-colors"></div>
+                        
+                        <div class="flex justify-between items-start mb-6 relative z-10">
+                            <div class="w-12 h-12 rounded-xl bg-gray-100 dark:bg-surfaceLight flex items-center justify-center border border-gray-200 dark:border-white/5">
+                                <i class="ph ph-books text-2xl text-accentCyan"></i>
+                            </div>
+                            <div class="flex gap-3">
+                                <a href="https://github.com/pavithraB-wec/Document-Clustering-TFIDF" target="_blank" class="w-10 h-10 rounded-full glass-panel flex items-center justify-center hover:bg-white dark:hover:bg-surfaceLight transition-colors hover-trigger text-gray-700 dark:text-gray-300 hover:text-accentCyan" aria-label="GitHub">
+                                    <i class="ph ph-github-logo text-xl"></i>
+                                </a>
+                                <a href="#" class="w-10 h-10 rounded-full glass-panel flex items-center justify-center hover:bg-white dark:hover:bg-surfaceLight transition-colors hover-trigger text-gray-700 dark:text-gray-300 hover:text-accentCyan" aria-label="Live Demo">
+                                    <i class="ph ph-arrow-up-right text-xl"></i>
+                                </a>
+                            </div>
+                        </div>
+                        
+                        <h3 class="font-display text-3xl font-bold mb-4 group-hover:text-accentCyan transition-colors relative z-10 text-gray-900 dark:text-white">E-Book Search System</h3>
+                        <p class="text-gray-600 dark:text-gray-400 mb-auto relative z-10 line-clamp-3">
+                            An Information Retrieval System utilizing TF-IDF and cosine similarity algorithms to accurately locate specific chapters within large document clusters.
+                        </p>
+                        
+                        <div class="flex flex-wrap gap-2 mt-8 relative z-10">
+                            <span class="px-3 py-1 text-xs font-mono rounded-md bg-gray-100 dark:bg-surfaceLight text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-white/5">Python</span>
+                            <span class="px-3 py-1 text-xs font-mono rounded-md bg-gray-100 dark:bg-surfaceLight text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-white/5">Flask</span>
+                            <span class="px-3 py-1 text-xs font-mono rounded-md bg-gray-100 dark:bg-surfaceLight text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-white/5">TF-IDF</span>
+                            <span class="px-3 py-1 text-xs font-mono rounded-md bg-gray-100 dark:bg-surfaceLight text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-white/5">Machine Learning</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project 2: Chat App -->
+                <div class="reveal delay-100 tilt-card group relative rounded-3xl preserve-3d cursor-pointer h-[420px]">
+                    <div class="absolute inset-0 bg-glow-gradient rounded-3xl blur-md opacity-0 group-hover:opacity-100 transition duration-500 -z-10 transform scale-95 group-hover:scale-100"></div>
+                    
+                    <div class="glass-panel h-full rounded-3xl p-8 flex flex-col relative overflow-hidden bg-white/80 dark:bg-surface/90 border border-gray-200 dark:border-white/10 group-hover:border-transparent transition-colors z-0">
+                        <div class="absolute -right-20 -bottom-20 w-64 h-64 bg-accentAlt/10 rounded-full blur-3xl group-hover:bg-accentAlt/20 transition-colors"></div>
+                        
+                        <div class="flex justify-between items-start mb-6 relative z-10">
+                            <div class="w-12 h-12 rounded-xl bg-gray-100 dark:bg-surfaceLight flex items-center justify-center border border-gray-200 dark:border-white/5">
+                                <i class="ph ph-chats-circle text-2xl text-accentAlt"></i>
+                            </div>
+                            <div class="flex gap-3">
+                                <a href="https://github.com/pavithraB-wec/basic-chat-app" target="_blank" class="w-10 h-10 rounded-full glass-panel flex items-center justify-center hover:bg-white dark:hover:bg-surfaceLight transition-colors hover-trigger text-gray-700 dark:text-gray-300 hover:text-accentAlt">
+                                    <i class="ph ph-github-logo text-xl"></i>
+                                </a>
+                                <a href="#" class="w-10 h-10 rounded-full glass-panel flex items-center justify-center hover:bg-white dark:hover:bg-surfaceLight transition-colors hover-trigger text-gray-700 dark:text-gray-300 hover:text-accentAlt">
+                                    <i class="ph ph-arrow-up-right text-xl"></i>
+                                </a>
+                            </div>
+                        </div>
+                        
+                        <h3 class="font-display text-3xl font-bold mb-4 group-hover:text-accentAlt transition-colors relative z-10 text-gray-900 dark:text-white">Real-Time Chat App</h3>
+                        <p class="text-gray-600 dark:text-gray-400 mb-auto relative z-10 line-clamp-3">
+                            A live messaging application supporting multiple concurrent users, featuring real-time data streaming and active connection state management via WebSockets.
+                        </p>
+                        
+                        <div class="flex flex-wrap gap-2 mt-8 relative z-10">
+                            <span class="px-3 py-1 text-xs font-mono rounded-md bg-gray-100 dark:bg-surfaceLight text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-white/5">Node.js</span>
+                            <span class="px-3 py-1 text-xs font-mono rounded-md bg-gray-100 dark:bg-surfaceLight text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-white/5">Express</span>
+                            <span class="px-3 py-1 text-xs font-mono rounded-md bg-gray-100 dark:bg-surfaceLight text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-white/5">Socket.io</span>
+                            <span class="px-3 py-1 text-xs font-mono rounded-md bg-gray-100 dark:bg-surfaceLight text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-white/5">Vanilla JS</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project 3: URL Shortener -->
+                <div class="reveal tilt-card group relative rounded-3xl preserve-3d cursor-pointer h-[420px]">
+                    <div class="absolute inset-0 bg-glow-gradient rounded-3xl blur-md opacity-0 group-hover:opacity-100 transition duration-500 -z-10 transform scale-95 group-hover:scale-100"></div>
+                    
+                    <div class="glass-panel h-full rounded-3xl p-8 flex flex-col relative overflow-hidden bg-white/80 dark:bg-surface/90 border border-gray-200 dark:border-white/10 group-hover:border-transparent transition-colors z-0">
+                        <div class="flex justify-between items-start mb-6 relative z-10">
+                            <div class="w-12 h-12 rounded-xl bg-gray-100 dark:bg-surfaceLight flex items-center justify-center border border-gray-200 dark:border-white/5">
+                                <i class="ph ph-link text-2xl text-accentCyan"></i>
+                            </div>
+                            <div class="flex gap-3">
+                                <a href="https://github.com/pavithraB-wec" target="_blank" class="w-10 h-10 rounded-full glass-panel flex items-center justify-center hover:bg-white dark:hover:bg-surfaceLight transition-colors hover-trigger text-gray-700 dark:text-gray-300 hover:text-accentCyan">
+                                    <i class="ph ph-github-logo text-xl"></i>
+                                </a>
+                                <a href="#" class="w-10 h-10 rounded-full glass-panel flex items-center justify-center hover:bg-white dark:hover:bg-surfaceLight transition-colors hover-trigger text-gray-700 dark:text-gray-300 hover:text-accentCyan">
+                                    <i class="ph ph-arrow-up-right text-xl"></i>
+                                </a>
+                            </div>
+                        </div>
+                        
+                        <h3 class="font-display text-3xl font-bold mb-4 group-hover:text-accentCyan transition-colors relative z-10 text-gray-900 dark:text-white">URL Shortener API</h3>
+                        <p class="text-gray-600 dark:text-gray-400 mb-auto relative z-10 line-clamp-3">
+                            A lightweight web application that efficiently converts long, cumbersome URLs into manageable short links, complete with redirection mechanics and database storage.
+                        </p>
+                        
+                        <div class="flex flex-wrap gap-2 mt-8 relative z-10">
+                            <span class="px-3 py-1 text-xs font-mono rounded-md bg-gray-100 dark:bg-surfaceLight text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-white/5">Python</span>
+                            <span class="px-3 py-1 text-xs font-mono rounded-md bg-gray-100 dark:bg-surfaceLight text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-white/5">Flask</span>
+                            <span class="px-3 py-1 text-xs font-mono rounded-md bg-gray-100 dark:bg-surfaceLight text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-white/5">SQLite</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project 4: CGPA Calculator -->
+                <div class="reveal delay-100 tilt-card group relative rounded-3xl preserve-3d cursor-pointer h-[420px]">
+                    <div class="absolute inset-0 bg-glow-gradient rounded-3xl blur-md opacity-0 group-hover:opacity-100 transition duration-500 -z-10 transform scale-95 group-hover:scale-100"></div>
+                    
+                    <div class="glass-panel h-full rounded-3xl p-8 flex flex-col relative overflow-hidden bg-white/80 dark:bg-surface/90 border border-gray-200 dark:border-white/10 group-hover:border-transparent transition-colors z-0">
+                        <div class="flex justify-between items-start mb-6 relative z-10">
+                            <div class="w-12 h-12 rounded-xl bg-gray-100 dark:bg-surfaceLight flex items-center justify-center border border-gray-200 dark:border-white/5">
+                                <i class="ph ph-calculator text-2xl text-accentAlt"></i>
+                            </div>
+                            <div class="flex gap-3">
+                                <a href="https://github.com/pavithraB-wec" target="_blank" class="w-10 h-10 rounded-full glass-panel flex items-center justify-center hover:bg-white dark:hover:bg-surfaceLight transition-colors hover-trigger text-gray-700 dark:text-gray-300 hover:text-accentAlt">
+                                    <i class="ph ph-github-logo text-xl"></i>
+                                </a>
+                                <a href="#" class="w-10 h-10 rounded-full glass-panel flex items-center justify-center hover:bg-white dark:hover:bg-surfaceLight transition-colors hover-trigger text-gray-700 dark:text-gray-300 hover:text-accentAlt">
+                                    <i class="ph ph-arrow-up-right text-xl"></i>
+                                </a>
+                            </div>
+                        </div>
+                        
+                        <h3 class="font-display text-3xl font-bold mb-4 group-hover:text-accentAlt transition-colors relative z-10 text-gray-900 dark:text-white">Academic Calculator</h3>
+                        <p class="text-gray-600 dark:text-gray-400 mb-auto relative z-10 line-clamp-3">
+                            A responsive, tailored utility for ISE students to accurately compute their academic performance indicators based on university criteria.
+                        </p>
+                        
+                        <div class="flex flex-wrap gap-2 mt-8 relative z-10">
+                            <span class="px-3 py-1 text-xs font-mono rounded-md bg-gray-100 dark:bg-surfaceLight text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-white/5">HTML5</span>
+                            <span class="px-3 py-1 text-xs font-mono rounded-md bg-gray-100 dark:bg-surfaceLight text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-white/5">CSS3</span>
+                            <span class="px-3 py-1 text-xs font-mono rounded-md bg-gray-100 dark:bg-surfaceLight text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-white/5">JavaScript</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-32 relative overflow-hidden">
+        <!-- Background accents -->
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(6,182,212,0.1)_0,transparent_100%)] dark:bg-[radial-gradient(circle_at_center,rgba(6,182,212,0.05)_0,transparent_100%)] pointer-events-none z-0"></div>
+        <div class="absolute bottom-0 w-full h-px bg-gradient-to-r from-transparent via-white/20 to-transparent"></div>
+
+        <div class="max-w-4xl mx-auto px-6 text-center relative z-10">
+            <h2 class="reveal font-display text-6xl md:text-8xl font-bold mb-6 tracking-tighter">Let's <span class="text-transparent bg-clip-text bg-glow-gradient">Connect</span></h2>
+            <p class="reveal delay-100 text-xl text-gray-600 dark:text-gray-400 mb-12 max-w-2xl mx-auto">
+                Currently seeking internship opportunities in Software Development, Full Stack Web Development, or Data Analytics. My inbox is always open.
+            </p>
+            
+            <div class="reveal delay-200 mb-16">
+                <a href="mailto:pavithra523@wec.edu.in" class="hover-trigger inline-flex items-center gap-4 px-8 py-5 glass-panel rounded-full text-2xl md:text-3xl font-display font-bold border border-gray-200 dark:border-white/10 hover:border-accentCyan/50 dark:hover:border-accentCyan/50 hover:shadow-[0_0_30px_rgba(6,182,212,0.3)] transition-all bg-white dark:bg-surface text-gray-900 dark:text-white group">
+                    <i class="ph ph-envelope-simple text-accentCyan group-hover:scale-110 transition-transform"></i>
+                    pavithra523@wec.edu.in
+                </a>
+            </div>
+
+            <div class="reveal delay-300 flex justify-center items-center gap-6">
+                <a href="https://www.linkedin.com/in/pavithra-ise" target="_blank" class="hover-trigger w-14 h-14 rounded-full glass-panel flex items-center justify-center text-gray-600 dark:text-gray-400 hover:text-accentCyan dark:hover:text-accentCyan hover:border-accentCyan/50 hover:-translate-y-2 transition-all bg-white dark:bg-surface border border-gray-200 dark:border-white/5">
+                    <i class="ph ph-linkedin-logo text-2xl"></i>
+                </a>
+                <a href="https://github.com/pavithraB-wec" target="_blank" class="hover-trigger w-14 h-14 rounded-full glass-panel flex items-center justify-center text-gray-600 dark:text-gray-400 hover:text-white hover:bg-gray-900 dark:hover:bg-white dark:hover:text-base hover:border-gray-900 dark:hover:border-white hover:-translate-y-2 transition-all bg-white dark:bg-surface border border-gray-200 dark:border-white/5">
+                    <i class="ph ph-github-logo text-2xl"></i>
+                </a>
+                <a href="tel:9944075900" class="hover-trigger w-14 h-14 rounded-full glass-panel flex items-center justify-center text-gray-600 dark:text-gray-400 hover:text-green-500 hover:border-green-500/50 hover:-translate-y-2 transition-all bg-white dark:bg-surface border border-gray-200 dark:border-white/5">
+                    <i class="ph ph-phone text-2xl"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Minimal Footer -->
+    <footer class="py-8 text-center relative z-10 border-t border-gray-200 dark:border-white/5 glass-panel bg-white/50 dark:bg-base/50">
+        <p class="text-sm font-medium text-gray-500 dark:text-gray-500">
+            © 2026 Pavithra Balamurugan. Engineered with precision & intent.
+        </p>
+    </footer>
+
+    <!-- Interactive Scripts -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // --- 1. Custom Magnetic Cursor ---
+            const cursor = document.getElementById('custom-cursor');
+            const hoverTriggers = document.querySelectorAll('.hover-trigger, a, button, .cursor-crosshair');
+            
+            document.addEventListener('mousemove', (e) => {
+                cursor.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
+            });
+
+            hoverTriggers.forEach(trigger => {
+                trigger.addEventListener('mouseenter', () => cursor.classList.add('hovering'));
+                trigger.addEventListener('mouseleave', () => cursor.classList.remove('hovering'));
+            });
+
+            // --- 2. Typing Effect ---
+            const textArray = ["Full Stack Developer", "Data Science Enthusiast", "ISE Student", "Problem Solver"];
+            let textIndex = 0;
+            let charIndex = 0;
+            const typeWriterElement = document.getElementById('typewriter');
+            let isDeleting = false;
+
+            function type() {
+                const currentText = textArray[textIndex];
+                
+                if (isDeleting) {
+                    typeWriterElement.innerText = currentText.substring(0, charIndex - 1);
+                    charIndex--;
+                } else {
+                    typeWriterElement.innerText = currentText.substring(0, charIndex + 1);
+                    charIndex++;
+                }
+
+                let typeSpeed = isDeleting ? 50 : 100;
+
+                if (!isDeleting && charIndex === currentText.length) {
+                    typeSpeed = 2000; // Pause at end
+                    isDeleting = true;
+                } else if (isDeleting && charIndex === 0) {
+                    isDeleting = false;
+                    textIndex = (textIndex + 1) % textArray.length;
+                    typeSpeed = 500; // Pause before start
+                }
+
+                setTimeout(type, typeSpeed);
+            }
+            setTimeout(type, 1000);
+
+            // --- 3. 3D Tilt Effect for Project Cards ---
+            const tiltCards = document.querySelectorAll('.tilt-card');
+            
+            tiltCards.forEach(card => {
+                const inner = card.querySelector('.glass-panel');
+                
+                card.addEventListener('mousemove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left; // x position within the element
+                    const y = e.clientY - rect.top;  // y position within the element
+                    
+                    const centerX = rect.width / 2;
+                    const centerY = rect.height / 2;
+                    
+                    // Calculate rotation (max 10 degrees)
+                    const rotateX = ((y - centerY) / centerY) * -10;
+                    const rotateY = ((x - centerX) / centerX) * 10;
+
+                    inner.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
+                    inner.style.transition = 'none'; // remove transition during movement for smoothness
+                });
+                
+                card.addEventListener('mouseleave', () => {
+                    inner.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`;
+                    inner.style.transition = 'transform 0.5s ease-out'; // re-add transition to snap back
+                });
+            });
+
+            // --- 4. Intersection Observer (Scroll Animations) ---
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+            // --- 5. Sticky Navbar Effect ---
+            const navbar = document.getElementById('navbar');
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 50) {
+                    navbar.classList.add('glass-panel', 'shadow-sm');
+                    navbar.classList.remove('border-transparent');
+                } else {
+                    navbar.classList.remove('glass-panel', 'shadow-sm');
+                    navbar.classList.add('border-transparent');
+                }
+            });
+
+            // --- 6. Dark Mode Toggle ---
+            const themeToggleBtn = document.getElementById('theme-toggle');
+            const htmlElement = document.documentElement;
+            
+            // Setup initial mode based on class
+            if (localStorage.theme === 'light') {
+                htmlElement.classList.remove('dark');
+            } else {
+                htmlElement.classList.add('dark'); // Default premium dark
+            }
+
+            themeToggleBtn.addEventListener('click', () => {
+                htmlElement.classList.toggle('dark');
+                localStorage.theme = htmlElement.classList.contains('dark') ? 'dark' : 'light';
+                // Trigger ThreeJS color update if needed (handled implicitly by opacity/mix-blend-mode classes)
+            });
+
+            // --- 7. Three.js Background Animation ---
+            initThreeJS();
+        });
+
+        function initThreeJS() {
+            const container = document.getElementById('canvas-container');
+            const scene = new THREE.Scene();
+            
+            // Camera
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 30;
+
+            // Renderer
+            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            container.appendChild(renderer.domElement);
+
+            // Particles Geometry
+            const particlesGeometry = new THREE.BufferGeometry();
+            const particlesCount = 700;
+            const posArray = new Float32Array(particlesCount * 3);
+
+            for(let i = 0; i < particlesCount * 3; i++) {
+                posArray[i] = (Math.random() - 0.5) * 100; // Spread -50 to 50
+            }
+
+            particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+
+            // Material (Neon Cyan)
+            const particlesMaterial = new THREE.PointsMaterial({
+                size: 0.15,
+                color: '#06b6d4',
+                transparent: true,
+                opacity: 0.8,
+                blending: THREE.AdditiveBlending
+            });
+
+            const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+            scene.add(particlesMesh);
+
+            // Mouse Interaction
+            let mouseX = 0;
+            let mouseY = 0;
+            let targetX = 0;
+            let targetY = 0;
+
+            const windowHalfX = window.innerWidth / 2;
+            const windowHalfY = window.innerHeight / 2;
+
+            document.addEventListener('mousemove', (event) => {
+                mouseX = (event.clientX - windowHalfX);
+                mouseY = (event.clientY - windowHalfY);
+            });
+
+            // Resize Handler
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+
+            // Animation Loop
+            const clock = new THREE.Clock();
+            
+            function animate() {
+                requestAnimationFrame(animate);
+                const elapsedTime = clock.getElapsedTime();
+
+                // Gentle rotation
+                particlesMesh.rotation.y = elapsedTime * 0.05;
+                particlesMesh.rotation.x = elapsedTime * 0.02;
+
+                // Mouse parallax effect (smooth easing)
+                targetX = mouseX * 0.001;
+                targetY = mouseY * 0.001;
+                
+                particlesMesh.rotation.y += 0.05 * (targetX - particlesMesh.rotation.y);
+                particlesMesh.rotation.x += 0.05 * (targetY - particlesMesh.rotation.x);
+
+                renderer.render(scene, camera);
+            }
+
+            animate();
+        }
+    </script>
+</body>
+</html>
